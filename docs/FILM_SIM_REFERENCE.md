@@ -62,6 +62,7 @@ Consequences, stated plainly:
 | `openwiki/subsystems/color_pipeline.md` | Narrative summary + modern preset descriptions |
 | `data/film_sims.json` | **All of the above, merged and machine-readable** |
 | `data/spektrafilm_profile_template.json` | **spektrafilm-shaped scaffold to fill in** |
+| `tools/make_sim_profiles.py` | **generates one emulation profile per sim** from measured donors (§13) |
 
 ---
 
@@ -423,7 +424,8 @@ not a measurement.
 6. `metadata.datasource` names every source; `metadata.created` is today;
    licence text stays CC BY-SA 4.0 with attribution.
 7. Validate: `profile_from_dict(json.load(open(path)))` must not raise.
-8. Render a test frame and compare against the sim's matrix applied to the same
+8. Or skip the datasheet work and reshape a measured donor instead: §13.
+9. Render a test frame and compare against the sim's matrix applied to the same
    frame (`core/pipeline_runner.PipelineRunner` does exactly that) — the profile
    should land in the same neighbourhood, not pixel-identical.
 
@@ -460,3 +462,106 @@ for x in FilmSimulationExtractor(d).extract_descriptors(): print(x['token'], x['
   enumerated in this repo.
 * `*.json` is git-ignored in this repo (firmware-metadata safety); the two data
   files are re-included explicitly. Do not commit downloaded upstream profiles.
+
+---
+
+## 13. Emulation profiles: one spektrafilm JSON per simulation
+
+`tools/make_sim_profiles.py` writes `data/sim_profiles/fujifilm_<sim>.json` —
+fourteen profiles built the way the reference file you supplied is built: a
+*measured* donor stock keeps its spectral sensitivity, dye densities, base
+density, grain layers, halation and DIR couplers, and only the characteristic
+curves are reshaped until the render sits where the simulation sits.
+
+**The reshape acts on the curve model, not the sampled curves.** That matters:
+
+* spektrafilm renders from `density_curves_model`, so reshaping the sampled
+  `density_curves` alone leaves a profile that renders exactly like its donor.
+  Upstream's own sampled curves reproduce their model to ~1e-3, so the tool
+  regenerates the samples *from* the reshaped model and the file is consistent.
+* Three knobs, applied in model space: `r` scales the amplitudes (density
+  range), `s` blends amplitudes **and** CDF centres/widths towards one shared
+  channel curve (`s=0` = monochrome, `s=1` = donor, `>1` = exaggerated), and `k`
+  narrows the CDF widths (contrast).
+* `s` has to move centres and widths too. Blending amplitudes alone — the
+  obvious reading of "saturation x0.85" — can *increase* midtone chroma on a
+  measured donor, because a real stock's per-channel amplitudes partly
+  compensate its per-channel centre/width offsets. On X-TRA 400, amplitudes-only
+  desaturation at 0.85 measured chroma x1.07 (more colourful, not less).
+* Curves on slides fall with log exposure; negatives rise. Rebuilding a positive
+  with the negative convention is off by ~2 density units, so the tool flips the
+  CDF per `info.type`.
+
+| Simulation | Donor stock | s | k | r | mid-slope | midtone chroma | Dmax |
+|---|---|---|---|---|---|---|---|
+| Acros | `fujifilm_pro_400h` | 0.00 | -0.05 | 1.00 | x0.99 | x0.00 | 1.77 |
+| Astia | `fujifilm_provia_100f` | 0.80 | -0.12 | 0.97 | x0.95 | x0.85 | 2.45 |
+| Classic Chrome | `kodak_kodachrome_64` | 0.78 | +0.15 | 0.95 | x0.98 | x0.70 | 2.71 |
+| Classic Negative | `fujifilm_xtra_400` | 0.92 | +0.35 | 0.92 | x0.97 | x0.88 | 2.61 |
+| Eterna | `kodak_vision3_250d` | 0.79 | -0.40 | 0.95 | x0.78 | x0.72 | 1.76 |
+| Eterna Bleach Bypass | `kodak_vision3_250d` | 0.39 | +0.60 | 0.90 | x0.99 | x0.35 | 1.65 |
+| Monochrome | `fujifilm_pro_400h` | 0.00 | +0.15 | 1.00 | x1.03 | x0.00 | 1.77 |
+| Nostalgic Neg | `kodak_gold_200` | 1.10 | +0.20 | 0.96 | x0.99 | x1.08 | 1.63 |
+| Pro Neg. Hi | `fujifilm_pro_400h` | 1.01 | +0.25 | 1.00 | x1.04 | x1.00 | 2.13 |
+| Pro Neg. Std | `fujifilm_pro_400h` | 0.88 | -0.25 | 0.98 | x0.92 | x0.90 | 2.04 |
+| Provia | `fujifilm_provia_100f` | 1.00 | +0.00 | 1.00 | x1.00 | x1.00 | 2.56 |
+| Reala ACE | `fujifilm_c200` | 1.00 | +0.00 | 1.00 | x1.00 | x1.00 | 2.64 |
+| Sepia | `fujifilm_pro_400h` | 0.00 | +0.10 | 0.98 | x0.98 | x0.93 | 1.84 |
+| Velvia | `fujifilm_velvia_100` | 1.42 | +0.20 | 1.00 | x1.02 | x1.30 | 3.79 |
+
+`s`, `k`, `r` are aesthetic choices; `mid-slope` / `midtone chroma` / `Dmax` are
+measured against the donor and stored in every file under
+`x_spektrafilm_emulation.measured` so you can see what a recipe actually did.
+
+### 13.1 The reference file, and three things that break it
+
+`fujifilm_classic_neg.json` is reproduced (row "Classic Negative": slope x0.97 vs
+its 0.98, chroma x0.88 vs 0.88, Dmax 2.61 vs 2.70). Regenerating it also fixes
+three defects, all verified against upstream 0.3.2:
+
+1. **It cannot load in stock spektrafilm.** `metadata.unspektrawesome_note` is an
+   unknown key, and `ProfileMetadata` is built with `**dict` → `TypeError:
+   ProfileMetadata.__init__() got an unexpected keyword argument
+   'unspektrawesome_note'`. Unknown *top-level* keys are ignored, so the note
+   lives at the top level here.
+2. **It has no `density_curves_model`.** Upstream renders from the model, so the
+   reshape only touches the sampled curves that the renderer does not read. The
+   generated files carry a reshaped model whose samples match it exactly.
+3. **Its licence text contradicts its source data.** It says "All rights
+   reserved" / GPL v3; the profile it is derived from (X-TRA 400) is CC BY-SA
+   4.0, and a derivative has to stay CC BY-SA 4.0 with the attribution intact.
+   Every generated profile keeps the upstream CC BY-SA 4.0 text and appends a
+   `MODIFIED:` line to `metadata.datasource`.
+
+### 13.2 Regenerating
+
+Donor profiles are not shipped here (CC BY-SA data in an MIT repo):
+
+```bash
+git clone --depth 1 https://github.com/andreavolpato/spektrafilm /tmp/spk
+mkdir -p data/spektrafilm_donors
+cp /tmp/spk/src/spektrafilm/data/profiles/*.json data/spektrafilm_donors/
+
+python3 tools/make_sim_profiles.py --list      # recipes
+python3 tools/make_sim_profiles.py --verify    # donor model -> samples fit
+python3 tools/make_sim_profiles.py             # write all 14
+python3 tools/make_sim_profiles.py --sim classic_neg
+```
+
+`data/sim_profiles/` and `data/spektrafilm_donors/` are git-ignored: the outputs
+are CC BY-SA 4.0 derivatives and this repository is MIT, so they stay local
+artefacts. Add them deliberately if you want them in history
+(`git add -f data/sim_profiles/`).
+
+### 13.3 Caveats
+
+* Mono sims (Monochrome, Sepia, Acros) share one curve across channels but keep
+  the donor's colour dye spectra, so a slight cast can survive; a true B&W
+  profile needs a B&W donor, which upstream does not ship. Sepia adds the duotone
+  as an amplitude tint, which is why its chroma reads x0.93 — that spread is the
+  tone, not colour crossover.
+* Every profile documents its donor. Velvia on Velvia 100 and Provia on
+  Provia 100F are the same stock twice (curve knobs ≈ 1), which is honest: two of
+  the fourteen are effectively "the stock, as the sim".
+* None of this validates against the camera. The tuning target is the matrix and
+  tone curve in `data/film_sims.json`; a render comparison is still on you.

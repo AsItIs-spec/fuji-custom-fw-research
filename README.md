@@ -167,3 +167,4 @@ make -C payloads x10           # Build for X10 (ARMv5TE)
 - [x] EXIF MakerNote Recipe Injector & Reader: embed custom recipe simulation metadata into JPEG MakerNotes for Lightroom / Capture One (`core/exif_recipe.py`, `fujitool tag`).
 - [x] FUJIFILM XApp BLE GATT protocol emulator & timeline sync (`core/xapp_protocol.py`, `docs/XAPP_PROTOCOL.md`).
 - [x] Consolidated film-simulation export and spektrafilm profile scaffolding (`tools/export_film_sims.py`, `data/film_sims.json`, `docs/FILM_SIM_REFERENCE.md`).
+- [x] One spektrafilm emulation profile per film simulation, generated from measured donor stocks by curve reshaping (`tools/make_sim_profiles.py`, `docs/FILM_SIM_REFERENCE.md#13-emulation-profiles-one-spektrafilm-json-per-simulation`).
