@@ -548,10 +548,10 @@ python3 tools/make_sim_profiles.py             # write all 14
 python3 tools/make_sim_profiles.py --sim classic_neg
 ```
 
-`data/sim_profiles/` and `data/spektrafilm_donors/` are git-ignored: the outputs
-are CC BY-SA 4.0 derivatives and this repository is MIT, so they stay local
-artefacts. Add them deliberately if you want them in history
-(`git add -f data/sim_profiles/`).
+`data/sim_profiles/` is committed (see its
+[README](../data/sim_profiles/README.md)); treat those files as **CC BY-SA 4.0**,
+not MIT. `data/spektrafilm_donors/` stays local — the donor profiles are
+verbatim upstream data and are not vendored here.
 
 ### 13.3 Caveats
 
