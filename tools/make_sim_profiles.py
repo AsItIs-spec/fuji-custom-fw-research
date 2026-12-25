@@ -7,10 +7,14 @@ the donor — keep its measured spectral data, grain layers, halation and DIR
 couplers untouched, and reshape only the characteristic curves until the render
 sits where the film simulation sits.
 
-Reshaping happens on the parametric curve model (``density_curves_model``), so
-the profile stays self-consistent: the model is what spektrafilm renders from,
-and the sampled curves are regenerated *from* it (upstream's own sampled curves
-reproduce their model to ~1e-3, so this is faithful).
+Reshaping happens on the parametric curve model (``density_curves_model``), and
+the sampled curves are regenerated from it, so both of spektrafilm's code paths
+agree: ``runtime/stages/filming.py`` develops from ``density_curves`` /
+``density_curves_layers``, while ``runtime/stages/printing.py`` and the
+print-curve morph read ``density_curves_model``. A profile that reshapes only
+the samples renders, but breaks as a paper and fails the model<->samples check
+(upstream's own samples reproduce their model to ~1e-3, so regenerating them is
+faithful).
 
 Three knobs act on the model:
 

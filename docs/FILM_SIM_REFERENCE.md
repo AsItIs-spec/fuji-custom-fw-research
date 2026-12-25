@@ -473,12 +473,19 @@ fourteen profiles built the way the reference file you supplied is built: a
 density, grain layers, halation and DIR couplers, and only the characteristic
 curves are reshaped until the render sits where the simulation sits.
 
-**The reshape acts on the curve model, not the sampled curves.** That matters:
+**Two code paths read different arrays** — checked in upstream 0.3.4 source:
 
-* spektrafilm renders from `density_curves_model`, so reshaping the sampled
-  `density_curves` alone leaves a profile that renders exactly like its donor.
-  Upstream's own sampled curves reproduce their model to ~1e-3, so the tool
-  regenerates the samples *from* the reshaped model and the file is consistent.
+* `runtime/stages/filming.py` develops a *film* profile from `data.density_curves`
+  and `data.density_curves_layers`, i.e. the sampled curves. Reshaping only the
+  samples therefore does render differently from the donor.
+* `runtime/stages/printing.py` — and the print-curve morph in
+  `utils/morph_curves.py` — read `data.density_curves_model`. A profile with a
+  stale or empty model renders fine as a film and breaks as a paper, and it fails
+  upstream's model↔samples self-check.
+
+The generator therefore reshapes the model and then regenerates the samples from
+it, so both paths agree (upstream's own samples reproduce their model to ~1e-3,
+which is why regenerating them is faithful).
 * Three knobs, applied in model space: `r` scales the amplitudes (density
   range), `s` blends amplitudes **and** CDF centres/widths towards one shared
   channel curve (`s=0` = monochrome, `s=1` = donor, `>1` = exaggerated), and `k`
@@ -524,9 +531,11 @@ three defects, all verified against upstream 0.3.2:
    ProfileMetadata.__init__() got an unexpected keyword argument
    'unspektrawesome_note'`. Unknown *top-level* keys are ignored, so the note
    lives at the top level here.
-2. **It has no `density_curves_model`.** Upstream renders from the model, so the
-   reshape only touches the sampled curves that the renderer does not read. The
-   generated files carry a reshaped model whose samples match it exactly.
+2. **It has no `density_curves_model`.** For a *film* that is not fatal — the
+   filming stage reads the sampled curves — but the model is what the printing
+   stage and the print-curve morph use, so the profile cannot be used as a paper
+   and cannot be checked against its own samples. The generated files carry a
+   reshaped model whose samples match it to 1e-9.
 3. **Its licence text contradicts its source data.** It says "All rights
    reserved" / GPL v3; the profile it is derived from (X-TRA 400) is CC BY-SA
    4.0, and a derivative has to stay CC BY-SA 4.0 with the attribution intact.
