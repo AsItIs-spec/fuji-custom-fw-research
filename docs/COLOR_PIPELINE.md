@@ -1,5 +1,9 @@
 # Fujifilm DSP Color Pipeline (X-T10 v1.31)
 
+> Merged, all-body reference with a spektrafilm profile bridge:
+> [`docs/FILM_SIM_REFERENCE.md`](FILM_SIM_REFERENCE.md) · machine-readable
+> export: [`data/film_sims.json`](../data/film_sims.json)
+
 ## 1. Film Simulation Token Table
 
 Located in the unpacked binary at `0x0024FB10 - 0x0024FB70`. Tokens are short

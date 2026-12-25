@@ -1,0 +1,1364 @@
+{
+  "schema": "fuji-custom-fw-research.film-sims/v1",
+  "generator": "tools/export_film_sims.py",
+  "fixed_point": {
+    "q12": {
+      "scale": 4096,
+      "note": "X-T10/X-T20/X-T30 default"
+    },
+    "q15": {
+      "scale": 32768,
+      "note": "observed on some newer profiles"
+    }
+  },
+  "read_me_first": [
+    "Matrices below are software approximations shipped with this repo, not coefficients read out of a firmware image. `reliability` says which is which.",
+    "Real coefficients: download the official .DAT, unpack it with core.container.FujiContainer, then run core.film_simulation.FilmSimulationExtractor.extract_descriptors() against the payload.",
+    "Layout: ASCII token -> zero-word padding -> 9 x int32 LE matrix -> 1-D int32 tone LUT at matrix_offset + 9*4.",
+    "Matrices are RGB->RGB and carry no film densitometry: they cannot be pasted into a spektrafilm profile. Use them as a target look, not as film data.",
+    "A simulation's `tokens` list every spelling the per-body extractors scan (VEL and VELV, SEP and SEPIA, ...). A token is only confirmed present once the extractor has been run against that body's own binary."
+  ],
+  "film_simulations": [
+    {
+      "slug": "provia",
+      "name": "Provia",
+      "aliases": [
+        "Standard",
+        "Provia/Standard"
+      ],
+      "in_camera_id": 0,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Baseline neutral rendering; the reference every other sim is measured against.",
+      "tokens": {
+        "xt10": [
+          "PROV"
+        ],
+        "xt30": [
+          "PROV",
+          "PROVIA"
+        ],
+        "xt5": [
+          "PROV",
+          "PROVIA"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "q12": [
+          4096,
+          0,
+          0,
+          0,
+          4096,
+          0,
+          0,
+          0,
+          4096
+        ],
+        "q15": [
+          32768,
+          0,
+          0,
+          0,
+          32768,
+          0,
+          0,
+          0,
+          32768
+        ]
+      },
+      "matrix_source": "core/pipeline_runner.py FILM_SIM_MATRICES['provia'] (identity)",
+      "reliability": "neutral-by-definition",
+      "tone_curve": null,
+      "tone_curve_model": null
+    },
+    {
+      "slug": "velvia",
+      "name": "Velvia",
+      "aliases": [
+        "Vivid",
+        "Velvia/Vivid"
+      ],
+      "in_camera_id": 1,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Saturated primaries, high-contrast greens and blues; landscape look.",
+      "tokens": {
+        "xt10": [
+          "VEL",
+          "VELV"
+        ],
+        "xt30": [
+          "VEL",
+          "VELV"
+        ],
+        "xt5": [
+          "VEL",
+          "VELV"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          1.25,
+          -0.15,
+          -0.1,
+          -0.1,
+          1.2,
+          -0.1,
+          -0.1,
+          -0.1,
+          1.1
+        ],
+        "q12": [
+          5120,
+          -614,
+          -410,
+          -410,
+          4915,
+          -410,
+          -410,
+          -410,
+          4506
+        ],
+        "q15": [
+          40960,
+          -4915,
+          -3277,
+          -3277,
+          39322,
+          -3277,
+          -3277,
+          -3277,
+          36045
+        ]
+      },
+      "matrix_source": "core/pipeline_runner.py FILM_SIM_MATRICES['velvia']",
+      "reliability": "approximation",
+      "tone_curve": null,
+      "tone_curve_model": null
+    },
+    {
+      "slug": "astia",
+      "name": "Astia",
+      "aliases": [
+        "Soft",
+        "Astia/Soft"
+      ],
+      "in_camera_id": 2,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Soft skin tones with held-back saturation in reds.",
+      "tokens": {
+        "xt10": [
+          "ASTIA",
+          "_ASTIA"
+        ],
+        "xt30": [
+          "ASTIA",
+          "_ASTIA"
+        ],
+        "xt5": [
+          "ASTIA",
+          "_ASTIA"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          1.05,
+          -0.03,
+          -0.02,
+          -0.02,
+          1.03,
+          -0.01,
+          -0.02,
+          -0.01,
+          1.0
+        ],
+        "q12": [
+          4301,
+          -123,
+          -82,
+          -82,
+          4219,
+          -41,
+          -82,
+          -41,
+          4096
+        ],
+        "q15": [
+          34406,
+          -983,
+          -655,
+          -655,
+          33751,
+          -328,
+          -655,
+          -328,
+          32768
+        ]
+      },
+      "matrix_source": "core/pipeline_runner.py FILM_SIM_MATRICES['astia']",
+      "reliability": "approximation",
+      "tone_curve": null,
+      "tone_curve_model": null
+    },
+    {
+      "slug": "classic_chrome",
+      "name": "Classic Chrome",
+      "aliases": [
+        "CLASSIC",
+        "Chrome"
+      ],
+      "in_camera_id": 3,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Muted saturation, warm greenish shadows, documentary magazine palette.",
+      "tokens": {
+        "xt10": [
+          "CHROME",
+          "CLASSIC"
+        ],
+        "xt30": [
+          "CHROME",
+          "CLASSIC"
+        ],
+        "xt5": [
+          "CHROME",
+          "CLASSIC"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          0.85,
+          0.15,
+          0.0,
+          0.1,
+          0.8,
+          0.1,
+          0.0,
+          0.1,
+          0.9
+        ],
+        "q12": [
+          3482,
+          614,
+          0,
+          410,
+          3277,
+          410,
+          0,
+          410,
+          3686
+        ],
+        "q15": [
+          27853,
+          4915,
+          0,
+          3277,
+          26214,
+          3277,
+          0,
+          3277,
+          29491
+        ]
+      },
+      "matrix_source": "core/pipeline_runner.py FILM_SIM_MATRICES['classic chrome']",
+      "reliability": "approximation",
+      "tone_curve": null,
+      "tone_curve_model": null
+    },
+    {
+      "slug": "pro_neg_hi",
+      "name": "Pro Neg. Hi",
+      "aliases": [
+        "Pro Neg Hi",
+        "PRO Neg. Hi"
+      ],
+      "in_camera_id": 4,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Studio portraiture with a punchier tone curve than Std.",
+      "tokens": {
+        "xt10": [
+          "NEG_H"
+        ],
+        "xt30": [
+          "NEG_H"
+        ],
+        "xt5": [
+          "NEG_H"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          1.05,
+          -0.04,
+          -0.01,
+          -0.02,
+          1.02,
+          0.0,
+          -0.03,
+          0.0,
+          0.98
+        ],
+        "q12": [
+          4301,
+          -164,
+          -41,
+          -82,
+          4178,
+          0,
+          -123,
+          0,
+          4014
+        ],
+        "q15": [
+          34406,
+          -1311,
+          -328,
+          -655,
+          33423,
+          0,
+          -983,
+          0,
+          32113
+        ]
+      },
+      "matrix_source": "core/pipeline_runner.py FILM_SIM_MATRICES['pro neg. hi']",
+      "reliability": "approximation",
+      "tone_curve": null,
+      "tone_curve_model": null
+    },
+    {
+      "slug": "pro_neg_std",
+      "name": "Pro Neg. Std",
+      "aliases": [
+        "Pro Neg Std",
+        "PRO Neg. Std"
+      ],
+      "in_camera_id": 5,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Softest graduation of the colour sims; subtle skin rendering.",
+      "tokens": {
+        "xt10": [
+          "NEG_S"
+        ],
+        "xt30": [
+          "NEG_S"
+        ],
+        "xt5": [
+          "NEG_S"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          1.0,
+          -0.02,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.98
+        ],
+        "q12": [
+          4096,
+          -82,
+          0,
+          0,
+          4096,
+          0,
+          0,
+          0,
+          4014
+        ],
+        "q15": [
+          32768,
+          -655,
+          0,
+          0,
+          32768,
+          0,
+          0,
+          0,
+          32113
+        ]
+      },
+      "matrix_source": "core/pipeline_runner.py FILM_SIM_MATRICES['pro neg. std']",
+      "reliability": "approximation",
+      "tone_curve": null,
+      "tone_curve_model": null
+    },
+    {
+      "slug": "monochrome",
+      "name": "Monochrome",
+      "aliases": [
+        "BW",
+        "B&W"
+      ],
+      "in_camera_id": 6,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Luminance-only conversion (Rec.601 weights 0.299/0.587/0.114).",
+      "tokens": {
+        "xt10": [
+          "BW",
+          "BW_"
+        ],
+        "xt20": [
+          "BW_",
+          "MONO"
+        ],
+        "xt30": [
+          "BW",
+          "BW_"
+        ],
+        "xt5": [
+          "BW",
+          "BW_",
+          "MONO"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          0.299,
+          0.587,
+          0.114,
+          0.299,
+          0.587,
+          0.114,
+          0.299,
+          0.587,
+          0.114
+        ],
+        "q12": [
+          1225,
+          2404,
+          467,
+          1225,
+          2404,
+          467,
+          1225,
+          2404,
+          467
+        ],
+        "q15": [
+          9798,
+          19235,
+          3736,
+          9798,
+          19235,
+          3736,
+          9798,
+          19235,
+          3736
+        ]
+      },
+      "matrix_source": "core/pipeline_runner.py FILM_SIM_MATRICES['monochrome']",
+      "reliability": "neutral-by-construction (luma matrix)",
+      "tone_curve": null,
+      "tone_curve_model": null
+    },
+    {
+      "slug": "sepia",
+      "name": "Sepia",
+      "aliases": [],
+      "in_camera_id": 7,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Monochrome with a warm duotone shift (classic sepia coefficients).",
+      "tokens": {
+        "xt10": [
+          "SEP",
+          "SEPIA"
+        ],
+        "xt30": [
+          "SEP",
+          "SEPIA"
+        ],
+        "xt5": [
+          "SEP",
+          "SEPIA"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          0.393,
+          0.769,
+          0.189,
+          0.349,
+          0.686,
+          0.168,
+          0.272,
+          0.534,
+          0.131
+        ],
+        "q12": [
+          1610,
+          3150,
+          774,
+          1430,
+          2810,
+          688,
+          1114,
+          2187,
+          537
+        ],
+        "q15": [
+          12878,
+          25199,
+          6193,
+          11436,
+          22479,
+          5505,
+          8913,
+          17498,
+          4293
+        ]
+      },
+      "matrix_source": "core/pipeline_runner.py FILM_SIM_MATRICES['sepia']",
+      "reliability": "approximation",
+      "tone_curve": null,
+      "tone_curve_model": null
+    },
+    {
+      "slug": "acros",
+      "name": "Acros",
+      "aliases": [
+        "Acros Standard"
+      ],
+      "in_camera_id": 8,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Monochrome with extended shadow graduation; Acros+Ye/+R/+G filter variants exist on-body.",
+      "tokens": {
+        "xt10": [
+          "ACROS"
+        ],
+        "xt20": [
+          "ACROS"
+        ],
+        "xt30": [
+          "ACROS"
+        ],
+        "xt5": [
+          "ACROS"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          0.299,
+          0.587,
+          0.114,
+          0.299,
+          0.587,
+          0.114,
+          0.299,
+          0.587,
+          0.114
+        ],
+        "q12": [
+          1225,
+          2404,
+          467,
+          1225,
+          2404,
+          467,
+          1225,
+          2404,
+          467
+        ],
+        "q15": [
+          9798,
+          19235,
+          3736,
+          9798,
+          19235,
+          3736,
+          9798,
+          19235,
+          3736
+        ]
+      },
+      "matrix_source": "core/pipeline_runner.py FILM_SIM_MATRICES['acros'] (same luma weights as Monochrome)",
+      "reliability": "approximation (luma matrix only, no Acros-specific curve)",
+      "tone_curve": null,
+      "tone_curve_model": null
+    },
+    {
+      "slug": "eterna",
+      "name": "Eterna",
+      "aliases": [
+        "Eterna Cinema",
+        "Cinema"
+      ],
+      "in_camera_id": 9,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Flat cinema profile: soft highlight roll-off, desaturated, lifted shadows.",
+      "tokens": {
+        "xt10": [
+          "ETERNA"
+        ],
+        "xt30": [
+          "CINEMA",
+          "ETERNA"
+        ],
+        "xt5": [
+          "CINEMA",
+          "ETERNA"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          0.92,
+          -0.02,
+          -0.01,
+          -0.01,
+          0.9,
+          -0.02,
+          -0.02,
+          -0.01,
+          0.88
+        ],
+        "q12": [
+          3768,
+          -82,
+          -41,
+          -41,
+          3686,
+          -82,
+          -82,
+          -41,
+          3604
+        ],
+        "q15": [
+          30147,
+          -655,
+          -328,
+          -328,
+          29491,
+          -655,
+          -655,
+          -328,
+          28836
+        ]
+      },
+      "matrix_source": "core/lut_compiler.py PRESETS_FULL['Eterna Cinema']",
+      "reliability": "approximation",
+      "tone_curve": [
+        0.0,
+        0.1,
+        0.22,
+        0.36,
+        0.5,
+        0.65,
+        0.8,
+        0.92,
+        1.0
+      ],
+      "tone_curve_model": "9 samples of the neutral axis (R=G=B) at t=i/8, i=0..8; luminance 0.2126R+0.7152G+0.0722B"
+    },
+    {
+      "slug": "classic_negative",
+      "name": "Classic Negative",
+      "aliases": [
+        "Classic Neg",
+        "NEG_C"
+      ],
+      "in_camera_id": null,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "High contrast, greenish-cyan shadows, warm highlights (Superia 400 lineage).",
+      "tokens": {
+        "xt30": [
+          "CLASSIC_NEG",
+          "NEG_C"
+        ],
+        "xt5": [
+          "CLASSIC_NEG",
+          "NEG_C"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          1.15,
+          -0.1,
+          -0.05,
+          -0.05,
+          1.05,
+          -0.05,
+          -0.1,
+          -0.05,
+          0.95
+        ],
+        "q12": [
+          4710,
+          -410,
+          -205,
+          -205,
+          4301,
+          -205,
+          -410,
+          -205,
+          3891
+        ],
+        "q15": [
+          37683,
+          -3277,
+          -1638,
+          -1638,
+          34406,
+          -1638,
+          -3277,
+          -1638,
+          31130
+        ]
+      },
+      "matrix_source": "core/lut_compiler.py PRESETS_FULL['Classic Negative']",
+      "reliability": "approximation",
+      "tone_curve": [
+        0.0,
+        0.05,
+        0.18,
+        0.35,
+        0.55,
+        0.75,
+        0.9,
+        0.97,
+        1.0
+      ],
+      "tone_curve_model": "9 samples of the neutral axis (R=G=B) at t=i/8, i=0..8; luminance 0.2126R+0.7152G+0.0722B"
+    },
+    {
+      "slug": "nostalgic_neg",
+      "name": "Nostalgic Neg",
+      "aliases": [
+        "Nostalgic Negative",
+        "NEG_N"
+      ],
+      "in_camera_id": null,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Amber warm highlights, rich cyan skies; 1970s American colour.",
+      "tokens": {
+        "xt5": [
+          "NEG_N",
+          "NOSTALGIC",
+          "NOSTALGIC_NEG"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          1.1,
+          0.05,
+          -0.05,
+          -0.02,
+          1.02,
+          0.05,
+          -0.08,
+          0.02,
+          0.9
+        ],
+        "q12": [
+          4506,
+          205,
+          -205,
+          -82,
+          4178,
+          205,
+          -328,
+          82,
+          3686
+        ],
+        "q15": [
+          36045,
+          1638,
+          -1638,
+          -655,
+          33423,
+          1638,
+          -2621,
+          655,
+          29491
+        ]
+      },
+      "matrix_source": "core/lut_compiler.py PRESETS_FULL['Nostalgic Neg']",
+      "reliability": "approximation",
+      "tone_curve": [
+        0.0,
+        0.06,
+        0.19,
+        0.36,
+        0.56,
+        0.75,
+        0.89,
+        0.96,
+        1.0
+      ],
+      "tone_curve_model": "9 samples of the neutral axis (R=G=B) at t=i/8, i=0..8; luminance 0.2126R+0.7152G+0.0722B"
+    },
+    {
+      "slug": "eterna_bleach_bypass",
+      "name": "Eterna Bleach Bypass",
+      "aliases": [
+        "Bleach Bypass",
+        "ETERNA_BB"
+      ],
+      "in_camera_id": null,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Bleach-bypass process: extreme tonal contrast, desaturated primaries.",
+      "tokens": {
+        "xt5": [
+          "BLEACH_BYPASS",
+          "BYPASS",
+          "ETERNA_BB"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          1.05,
+          -0.25,
+          -0.05,
+          -0.1,
+          0.95,
+          -0.05,
+          -0.05,
+          -0.15,
+          0.9
+        ],
+        "q12": [
+          4301,
+          -1024,
+          -205,
+          -410,
+          3891,
+          -205,
+          -205,
+          -614,
+          3686
+        ],
+        "q15": [
+          34406,
+          -8192,
+          -1638,
+          -3277,
+          31130,
+          -1638,
+          -1638,
+          -4915,
+          29491
+        ]
+      },
+      "matrix_source": "core/lut_compiler.py PRESETS_FULL['Eterna Bleach Bypass']",
+      "reliability": "approximation",
+      "tone_curve": [
+        0.0,
+        0.08,
+        0.2,
+        0.38,
+        0.58,
+        0.76,
+        0.9,
+        0.97,
+        1.0
+      ],
+      "tone_curve_model": "9 samples of the neutral axis (R=G=B) at t=i/8, i=0..8; luminance 0.2126R+0.7152G+0.0722B"
+    },
+    {
+      "slug": "reala_ace",
+      "name": "Reala ACE",
+      "aliases": [
+        "Reala"
+      ],
+      "in_camera_id": null,
+      "in_camera_id_namespace": "core/recipe.py FILM_SIM_NAMES (0-9, X-T10 era)",
+      "look": "Natural, true-to-life colour: neutral greens, deep reds.",
+      "tokens": {
+        "xt5": [
+          "REALA",
+          "REALA_ACE"
+        ]
+      },
+      "matrix": {
+        "row_major_rgb_to_rgb": [
+          1.08,
+          -0.04,
+          -0.02,
+          -0.02,
+          1.04,
+          -0.01,
+          -0.04,
+          -0.02,
+          1.02
+        ],
+        "q12": [
+          4424,
+          -164,
+          -82,
+          -82,
+          4260,
+          -41,
+          -164,
+          -82,
+          4178
+        ],
+        "q15": [
+          35389,
+          -1311,
+          -655,
+          -655,
+          34079,
+          -328,
+          -1311,
+          -655,
+          33423
+        ]
+      },
+      "matrix_source": "core/lut_compiler.py PRESETS_FULL['Reala ACE']",
+      "reliability": "approximation",
+      "tone_curve": [
+        0.0,
+        0.05,
+        0.16,
+        0.33,
+        0.53,
+        0.73,
+        0.88,
+        0.96,
+        1.0
+      ],
+      "tone_curve_model": "9 samples of the neutral axis (R=G=B) at t=i/8, i=0..8; luminance 0.2126R+0.7152G+0.0722B"
+    }
+  ],
+  "filter_variants": [
+    {
+      "slug": "acros_ye",
+      "name": "Acros+Ye",
+      "base": "acros",
+      "filter": "yellow",
+      "tokens": {
+        "xt20": [
+          "ACROS_YE"
+        ],
+        "xt5": [
+          "ACROS_YE"
+        ]
+      },
+      "matrix": null,
+      "note": "Filter-channel matrices are described in docs/XT20_ANALYSIS.md (Acros descriptors with Y/R/G suffixes) but no coefficients are shipped in this repository."
+    },
+    {
+      "slug": "acros_r",
+      "name": "Acros+R",
+      "base": "acros",
+      "filter": "red",
+      "tokens": {
+        "xt20": [
+          "ACROS_R"
+        ],
+        "xt5": [
+          "ACROS_R"
+        ]
+      },
+      "matrix": null,
+      "note": "Filter-channel matrices are described in docs/XT20_ANALYSIS.md (Acros descriptors with Y/R/G suffixes) but no coefficients are shipped in this repository."
+    },
+    {
+      "slug": "acros_g",
+      "name": "Acros+G",
+      "base": "acros",
+      "filter": "green",
+      "tokens": {
+        "xt20": [
+          "ACROS_G"
+        ],
+        "xt5": [
+          "ACROS_G"
+        ]
+      },
+      "matrix": null,
+      "note": "Filter-channel matrices are described in docs/XT20_ANALYSIS.md (Acros descriptors with Y/R/G suffixes) but no coefficients are shipped in this repository."
+    }
+  ],
+  "bodies": {
+    "xt10": {
+      "camera": "Fujifilm X-T10",
+      "processor": "EXR Processor II / X-Trans CMOS II",
+      "firmware": "FWUP0007.DAT v1.31",
+      "token_table_range": [
+        2423568,
+        2423664
+      ],
+      "tokens": {
+        "ACROS": "Acros",
+        "ASTIA": "Astia",
+        "BW": "Monochrome",
+        "BW_": "Monochrome",
+        "CHROME": "Classic Chrome",
+        "CLASSIC": "Classic Chrome",
+        "DYN": "Dynamic Range",
+        "ETERNA": "Eterna",
+        "NEG_H": "Pro Neg. Hi",
+        "NEG_S": "Pro Neg. Std",
+        "PROV": "Provia",
+        "SEP": "Sepia",
+        "SEPIA": "Sepia",
+        "VEL": "Velvia",
+        "VELV": "Velvia",
+        "_ASTIA": "Astia"
+      },
+      "known_token_offsets": {
+        "ILM": 2423578,
+        "_ASTIA": 2423586,
+        "BW_": 2423595,
+        "CHROME": 2423611,
+        "NEG_H": 2423624,
+        "PROV": 2423636,
+        "SEP": 2423645,
+        "VEL": 2423651
+      },
+      "scan_scope": "full colour + monochrome token table",
+      "doc": "docs/XT10_MEMORY_MAP.md",
+      "extractor": "core/film_simulation.py FilmSimulationExtractor"
+    },
+    "xt20": {
+      "camera": "Fujifilm X-T20",
+      "processor": "X-Processor Pro / X-Trans III",
+      "firmware": "FWUP0013.DAT v2.11",
+      "token_table_range": [
+        3815772,
+        3835784
+      ],
+      "tokens": {
+        "ACROS": "Acros Standard",
+        "ACROS_G": "Acros+G",
+        "ACROS_R": "Acros+R",
+        "ACROS_YE": "Acros+Ye",
+        "BW_": "Monochrome",
+        "MONO": "Monochrome"
+      },
+      "known_token_offsets": {
+        "FSIM_ACROS": 3835784,
+        "SET_ACROS": 3864126,
+        "FS_ACROS": 3882979
+      },
+      "scan_scope": "ACROS/BW descriptors only — absence of a token here is not absence on the body",
+      "doc": "docs/XT20_ANALYSIS.md",
+      "extractor": "core/xt20_extractor.py XT20Extractor"
+    },
+    "xt30": {
+      "camera": "Fujifilm X-T30",
+      "processor": "X-Processor 4 / X-Trans IV",
+      "firmware": "FWUP0020.DAT v2.01",
+      "token_table_range": [
+        4390912,
+        4521983
+      ],
+      "tokens": {
+        "ACROS": "Acros",
+        "ASTIA": "Astia",
+        "BW": "Monochrome",
+        "BW_": "Monochrome",
+        "CHROME": "Classic Chrome",
+        "CINEMA": "Eterna Cinema",
+        "CLASSIC": "Classic Chrome",
+        "CLASSIC_NEG": "Classic Negative",
+        "ETERNA": "Eterna",
+        "NEG_C": "Classic Negative",
+        "NEG_H": "Pro Neg. Hi",
+        "NEG_S": "Pro Neg. Std",
+        "PROV": "Provia",
+        "PROVIA": "Provia",
+        "SEP": "Sepia",
+        "SEPIA": "Sepia",
+        "VEL": "Velvia",
+        "VELV": "Velvia",
+        "_ASTIA": "Astia"
+      },
+      "known_token_offsets": {
+        "NEG_C": 18813725,
+        "C_CHROM": 4494289
+      },
+      "scan_scope": "colour token table + Color Chrome markers",
+      "doc": "docs/XT30_ANALYSIS.md",
+      "extractor": "core/xt30_extractor.py XT30Extractor"
+    },
+    "xt5": {
+      "camera": "Fujifilm X-T5",
+      "processor": "X-Processor 5 / X-Trans V HR",
+      "firmware": "FWUP0030.DAT v4.31",
+      "token_table_range": null,
+      "tokens": {
+        "ACROS": "Acros",
+        "ACROS_G": "Acros+G",
+        "ACROS_R": "Acros+R",
+        "ACROS_YE": "Acros+Ye",
+        "ASTIA": "Astia",
+        "BLEACH_BYPASS": "Eterna Bleach Bypass",
+        "BW": "Monochrome",
+        "BW_": "Monochrome",
+        "BYPASS": "Eterna Bleach Bypass",
+        "CHROME": "Classic Chrome",
+        "CINEMA": "Eterna Cinema",
+        "CLASSIC": "Classic Chrome",
+        "CLASSIC_NEG": "Classic Negative",
+        "ETERNA": "Eterna",
+        "ETERNA_BB": "Eterna Bleach Bypass",
+        "MONO": "Monochrome",
+        "NEG_C": "Classic Negative",
+        "NEG_H": "Pro Neg. Hi",
+        "NEG_N": "Nostalgic Neg",
+        "NEG_S": "Pro Neg. Std",
+        "NOSTALGIC": "Nostalgic Neg",
+        "NOSTALGIC_NEG": "Nostalgic Neg",
+        "PROV": "Provia",
+        "PROVIA": "Provia",
+        "REALA": "Reala ACE",
+        "REALA_ACE": "Reala ACE",
+        "SEP": "Sepia",
+        "SEPIA": "Sepia",
+        "VEL": "Velvia",
+        "VELV": "Velvia",
+        "_ASTIA": "Astia"
+      },
+      "known_token_offsets": {},
+      "scan_scope": "X-Processor 5 colour token table",
+      "doc": "docs/XT5_ANALYSIS.md",
+      "extractor": "core/xt5_extractor.py XT5Extractor"
+    }
+  },
+  "recipe_parameters": {
+    "dynamic_range": [
+      100,
+      200,
+      400
+    ],
+    "wb_modes": {
+      "0": "auto",
+      "1": "daylight",
+      "2": "shade",
+      "3": "fluorescent1",
+      "4": "fluorescent2",
+      "5": "fluorescent3",
+      "6": "incandescent",
+      "7": "underwater",
+      "8": "kelvin",
+      "9": "custom"
+    },
+    "wb_kelvin_range": [
+      2500,
+      10000
+    ],
+    "wb_shift_range": [
+      -9,
+      9
+    ],
+    "highlight_shadow_range": [
+      -2,
+      4
+    ],
+    "color_sharpness_nr_range": [
+      -4,
+      4
+    ],
+    "grain_effect": {
+      "0": "Off",
+      "1": "Weak",
+      "2": "Strong"
+    },
+    "exif_fuji_makernote_tags": {
+      "0x1001": "FilmMode / film simulation id",
+      "0x1002": "DynamicRange",
+      "0x1040": "[WBShiftR, WBShiftB]",
+      "0x1047": "GrainEffect (0 off / 1 weak / 2 strong)",
+      "0x1048": "ColorChromeEffect",
+      "0x1049": "ColorChromeFXBlue",
+      "0x104A": "Clarity"
+    }
+  },
+  "pipeline": [
+    "white balance shift (wb_shift_r, wb_shift_b)",
+    "3x3 colour matrix (film simulation)",
+    "Color Chrome Effect / FX Blue saturation compression",
+    "clarity (local contrast, -5..+5)",
+    "1D tone curve (highlight / shadow)",
+    "procedural grain (midtone-weighted)"
+  ],
+  "algorithm_constants": {
+    "grain": {
+      "roughness_amplitude": {
+        "OFF": 0.0,
+        "WEAK": 0.06,
+        "STRONG": 0.14
+      },
+      "sizes": [
+        "SMALL",
+        "LARGE"
+      ],
+      "density_weight": "W(L) = 4*L*(1-L), L in [0,1]"
+    },
+    "color_chrome": {
+      "saturation_threshold": 0.25,
+      "warm_hue_ranges_deg": [
+        [
+          0,
+          120
+        ],
+        [
+          300,
+          360
+        ]
+      ],
+      "blue_hue_range_deg": [
+        180,
+        250
+      ],
+      "chrome_factors": {
+        "weak": 0.12,
+        "strong": 0.28
+      },
+      "blue_factors": {
+        "weak": 0.1,
+        "strong": 0.22
+      },
+      "levels": [
+        "OFF",
+        "WEAK",
+        "STRONG"
+      ]
+    },
+    "clarity": {
+      "radius_px": 3,
+      "sigma_spatial": 1.5,
+      "soft_knee": 0.08,
+      "range": [
+        -5,
+        5
+      ],
+      "doc": "Apply Fujifilm-style Clarity to a grayscale/luminance plane."
+    }
+  },
+  "builtin_recipes": [
+    {
+      "slot": "C1",
+      "name": "Kodachrome 64",
+      "film_simulation": 3,
+      "film_simulation_name": "Classic Chrome",
+      "dynamic_range": 400,
+      "wb_mode": 0,
+      "wb_mode_name": "auto",
+      "wb_kelvin": 5500,
+      "wb_shift_r": 2,
+      "wb_shift_b": -4,
+      "highlight": -1,
+      "shadow": 1,
+      "color": 1,
+      "sharpness": 1,
+      "noise_reduction": -2
+    },
+    {
+      "slot": "C2",
+      "name": "Portra 400",
+      "film_simulation": 3,
+      "film_simulation_name": "Classic Chrome",
+      "dynamic_range": 400,
+      "wb_mode": 0,
+      "wb_mode_name": "auto",
+      "wb_kelvin": 5500,
+      "wb_shift_r": 2,
+      "wb_shift_b": -5,
+      "highlight": -1,
+      "shadow": -1,
+      "color": 2,
+      "sharpness": -1,
+      "noise_reduction": -2
+    },
+    {
+      "slot": "C3",
+      "name": "CineStill 800T",
+      "film_simulation": 5,
+      "film_simulation_name": "Pro Neg. Std",
+      "dynamic_range": 400,
+      "wb_mode": 6,
+      "wb_mode_name": "incandescent",
+      "wb_kelvin": 5500,
+      "wb_shift_r": 3,
+      "wb_shift_b": -5,
+      "highlight": 0,
+      "shadow": 1,
+      "color": 2,
+      "sharpness": 1,
+      "noise_reduction": -2
+    },
+    {
+      "slot": "C4",
+      "name": "Tri-X 400",
+      "film_simulation": 6,
+      "film_simulation_name": "Monochrome",
+      "dynamic_range": 400,
+      "wb_mode": 0,
+      "wb_mode_name": "auto",
+      "wb_kelvin": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 2,
+      "shadow": 2,
+      "color": 0,
+      "sharpness": 1,
+      "noise_reduction": -2
+    },
+    {
+      "slot": "C5",
+      "name": "Fuji Superia 400",
+      "film_simulation": 4,
+      "film_simulation_name": "Pro Neg. Hi",
+      "dynamic_range": 200,
+      "wb_mode": 1,
+      "wb_mode_name": "daylight",
+      "wb_kelvin": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": -3,
+      "highlight": 0,
+      "shadow": 1,
+      "color": 2,
+      "sharpness": 1,
+      "noise_reduction": -2
+    },
+    {
+      "slot": "C6",
+      "name": "Ilford HP5 Plus",
+      "film_simulation": 6,
+      "film_simulation_name": "Monochrome",
+      "dynamic_range": 400,
+      "wb_mode": 0,
+      "wb_mode_name": "auto",
+      "wb_kelvin": 5500,
+      "wb_shift_r": 0,
+      "wb_shift_b": 0,
+      "highlight": 1,
+      "shadow": 2,
+      "color": 0,
+      "sharpness": 0,
+      "noise_reduction": -2
+    },
+    {
+      "slot": "C7",
+      "name": "Velvia Landscape",
+      "film_simulation": 1,
+      "film_simulation_name": "Velvia",
+      "dynamic_range": 100,
+      "wb_mode": 1,
+      "wb_mode_name": "daylight",
+      "wb_kelvin": 5500,
+      "wb_shift_r": 1,
+      "wb_shift_b": -1,
+      "highlight": 1,
+      "shadow": 1,
+      "color": 2,
+      "sharpness": 2,
+      "noise_reduction": -2
+    }
+  ]
+}

@@ -10,6 +10,9 @@
 *.rep/
 ghidra_project/
 *.json
+# ...except our own generated data (no firmware bytes, MIT-licensed source data):
+!data/film_sims.json
+!data/spektrafilm_profile_template.json
 
 # Python
 __pycache__/
