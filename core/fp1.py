@@ -152,6 +152,25 @@ class FP1Converter:
             if v is not None and lo <= v <= hi:
                 kwargs[attr] = v
 
+        # Grain / Color Chrome / Clarity (modern bodies)
+        for tag, attr in (
+            ("GrainEffect", "grain_effect"),
+            ("ColorChromeEffect", "color_chrome_effect"),
+            ("ColorChromeFXBlue", "color_chrome_fx_blue"),
+        ):
+            raw = _find_text(root, tag)
+            if raw is None:
+                continue
+            key = raw.strip().lower()
+            value = {name.lower(): key_int for key_int, name in _GRAIN_REVERSE.items()}.get(key)
+            if value is None:
+                value = _to_int(raw)
+            if value is not None and value in (0, 1, 2):
+                kwargs[attr] = value
+        clarity = _to_int(_find_text(root, "Clarity"))
+        if clarity is not None and -5 <= clarity <= 5:
+            kwargs["clarity"] = clarity
+
         # Color / sharpness / NR
         for tag, attr, lo, hi in (
             ("Color", "color", -4, 4),
@@ -207,7 +226,14 @@ class FP1Converter:
         lines.append(f"  <Color>{recipe.color}</Color>")
         lines.append(f"  <Sharpness>{recipe.sharpness}</Sharpness>")
         lines.append(f"  <NoiseReduction>{recipe.noise_reduction}</NoiseReduction>")
-        lines.append("  <GrainEffect>Off</GrainEffect>")
+        lines.append(f"  <GrainEffect>{_GRAIN_REVERSE.get(int(recipe.grain_effect), 'Off')}</GrainEffect>")
+        lines.append(
+            f"  <ColorChromeEffect>{_GRAIN_REVERSE.get(int(recipe.color_chrome_effect), 'Off')}</ColorChromeEffect>"
+        )
+        lines.append(
+            f"  <ColorChromeFXBlue>{_GRAIN_REVERSE.get(int(recipe.color_chrome_fx_blue), 'Off')}</ColorChromeFXBlue>"
+        )
+        lines.append(f"  <Clarity>{int(recipe.clarity)}</Clarity>")
         lines.append("</Profile>")
         return "\n".join(lines) + "\n"
 

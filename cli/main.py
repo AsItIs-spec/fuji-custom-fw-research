@@ -374,9 +374,25 @@ def cmd_render(args):
     if not in_path.exists():
         print(f"[-] Input image not found: {in_path}")
         return
-    runner = PipelineRunner()
     rec = BUILTIN_RECIPES.get(args.recipe, BUILTIN_RECIPES["C1"]) if args.recipe else None
-    runner.render_file(in_path, out_path, recipe=rec)
+
+    # Explicit flags win over the recipe; the pipeline reads the rest from it.
+    kwargs = {}
+    for flag, key in (
+        ("chrome", "chrome_level"),
+        ("chrome_blue", "chrome_blue_level"),
+        ("grain", "grain"),
+        ("grain_size", "grain_size"),
+    ):
+        value = getattr(args, flag, None)
+        if value is not None:
+            kwargs[key] = value
+    if getattr(args, "clarity", None) is not None:
+        kwargs["clarity"] = args.clarity
+    if getattr(args, "simulation", None) is not None:
+        kwargs["simulation"] = args.simulation
+
+    PipelineRunner.render_file(in_path, out_path, recipe=rec, **kwargs)
     print(f"[+] Rendered {in_path} -> {out_path} with modern Fuji image pipeline")
 def build_parser():
     parser = argparse.ArgumentParser(description="Fujifilm Camera Firmware Tool")
@@ -486,6 +502,12 @@ def build_parser():
     p_render.add_argument("input", help="Input image (PPM/binary)")
     p_render.add_argument("output", help="Output image (PPM/binary)")
     p_render.add_argument("--recipe", "-r", choices=["C1", "C2", "C3", "C4", "C5", "C6", "C7"], help="Preset recipe to apply")
+    p_render.add_argument("--simulation", "-s", help="Film simulation name (overrides the recipe's)")
+    p_render.add_argument("--chrome", default=None, help="Color Chrome Effect: OFF/WEAK/STRONG (0/1/2)")
+    p_render.add_argument("--chrome-blue", default=None, help="Color Chrome FX Blue: OFF/WEAK/STRONG (0/1/2)")
+    p_render.add_argument("--clarity", type=int, default=None, help="Clarity -5..+5")
+    p_render.add_argument("--grain", default=None, help="Grain Effect: OFF/WEAK/STRONG (0/1/2)")
+    p_render.add_argument("--grain-size", default=None, help="Grain size: SMALL/LARGE")
     p_render.set_defaults(func=cmd_render)
 
     return parser

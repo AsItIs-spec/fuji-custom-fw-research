@@ -41,6 +41,30 @@ def _as_bytes(data: Any) -> bytes:
     return bytes(data)
 
 
+
+def _level_name(value):
+    """Normalise Color Chrome / grain levels: 0|1|2 -> OFF|WEAK|STRONG."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value
+    try:
+        n = int(value)
+    except (TypeError, ValueError):
+        return value
+    return {0: "OFF", 1: "WEAK", 2: "STRONG"}.get(n, value)
+
+
+def _recipe_attr(recipe, names, default=None):
+    """First present attribute from a recipe, aliases included."""
+    for name in names:
+        if hasattr(recipe, name):
+            value = getattr(recipe, name)
+            if value is not None:
+                return value
+    return default
+
+
 def _clamp(v: float, lo: float = 0.0, hi: float = 255.0) -> int:
     if v < lo:
         v = lo
@@ -203,16 +227,39 @@ class PipelineRunner:
                 shadow = self.recipe.shadow
             if color == 0:
                 color = self.recipe.color
+            if chrome_level is None and color_chrome is None:
+                chrome_level = _recipe_attr(
+                    self.recipe,
+                    ("color_chrome_effect", "color_chrome", "chrome", "chrome_level"),
+                )
+            if chrome_blue_level is None and color_chrome_blue is None:
+                chrome_blue_level = _recipe_attr(
+                    self.recipe,
+                    ("color_chrome_fx_blue", "color_chrome_blue", "chrome_blue",
+                     "chrome_blue_level"),
+                )
+            if grain is None:
+                grain = _recipe_attr(self.recipe, ("grain_effect", "grain", "grain_strength"))
+            if grain_size is None:
+                grain_size = _recipe_attr(self.recipe, ("grain_size",))
+            if not clarity:
+                clarity = int(_recipe_attr(self.recipe, ("clarity", "clarity_level"), 0) or 0)
 
         self.simulation = simulation if simulation is not None else (film_simulation if film_simulation is not None else "Provia")
         if film_simulation is not None:
             self.simulation = film_simulation
 
-        self.grain = grain
+        self.grain = _level_name(grain)
         self.grain_size = grain_size if grain_size is not None else "SMALL"
         self.clarity = int(clarity) if clarity is not None else 0
-        self.chrome_level = chrome_level if chrome_level is not None else (color_chrome if color_chrome is not None else "OFF")
-        self.chrome_blue_level = chrome_blue_level if chrome_blue_level is not None else (color_chrome_blue if color_chrome_blue is not None else "OFF")
+        self.chrome_level = _level_name(
+            chrome_level if chrome_level is not None
+            else (color_chrome if color_chrome is not None else "OFF")
+        )
+        self.chrome_blue_level = _level_name(
+            chrome_blue_level if chrome_blue_level is not None
+            else (color_chrome_blue if color_chrome_blue is not None else "OFF")
+        )
         self.wb_shift_r = int(wb_shift_r)
         self.wb_shift_b = int(wb_shift_b)
         self.highlight = int(highlight)
