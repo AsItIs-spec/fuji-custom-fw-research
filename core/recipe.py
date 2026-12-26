@@ -148,6 +148,11 @@ class Recipe:
     color: int = 0
     sharpness: int = 0
     noise_reduction: int = 0
+    # Modern X-Trans III+ settings (see docs/RECIPE_STORAGE_SPEC.md).
+    grain_effect: int = 0          # 0 Off / 1 Weak / 2 Strong
+    color_chrome_effect: int = 0   # 0 Off / 1 Weak / 2 Strong
+    color_chrome_fx_blue: int = 0  # 0 Off / 1 Weak / 2 Strong
+    clarity: int = 0               # -5..+5
 
     def __post_init__(self):
         self.name = str(self.name)
@@ -174,6 +179,14 @@ class Recipe:
             v = getattr(self, attr)
             if not (-4 <= v <= 4):
                 raise ValueError(f"{attr} out of range: {v}")
+        for attr in ("grain_effect", "color_chrome_effect", "color_chrome_fx_blue"):
+            v = int(getattr(self, attr))
+            if v not in (0, 1, 2):
+                raise ValueError(f"{attr} must be 0/1/2, got {v}")
+            setattr(self, attr, v)
+        self.clarity = int(self.clarity)
+        if not (-5 <= self.clarity <= 5):
+            raise ValueError(f"clarity out of range: {self.clarity}")
         if len(self.name.encode("utf-8")) > 32:
             # truncate to fit
             self.name = self.name.encode("utf-8")[:32].decode("utf-8", "ignore")
@@ -243,7 +256,11 @@ class RecipeSerializer:
         buf[16] = recipe.color & 0xFF
         buf[17] = recipe.sharpness & 0xFF
         buf[18] = recipe.noise_reduction & 0xFF
+        buf[19] = recipe.grain_effect & 0xFF
         buf[20:52] = name_b
+        buf[52] = recipe.color_chrome_effect & 0xFF
+        buf[53] = recipe.color_chrome_fx_blue & 0xFF
+        buf[54] = recipe.clarity & 0xFF
         crc = zlib.crc32(bytes(buf[:124])) & 0xFFFFFFFF
         struct.pack_into("<I", buf, 124, crc)
         return bytes(buf)
@@ -282,6 +299,10 @@ class RecipeSerializer:
         color = s8(16)
         sharpness = s8(17)
         nr = s8(18)
+        grain_effect = s8(19)
+        color_chrome = s8(52)
+        color_chrome_blue = s8(53)
+        clarity = s8(54)
         name_raw = b[20:52]
         name = name_raw.split(b"\x00", 1)[0].decode("utf-8", "replace")
         if not name:
@@ -300,6 +321,12 @@ class RecipeSerializer:
         for v, attr in ((color, "color"), (sharpness, "sharpness"), (nr, "noise_reduction")):
             if not (-4 <= v <= 4):
                 raise ValueError(f"{attr} out of range: {v}")
+        for v, attr in ((grain_effect, "grain_effect"), (color_chrome, "color_chrome_effect"),
+                        (color_chrome_blue, "color_chrome_fx_blue")):
+            if v not in (0, 1, 2):
+                raise ValueError(f"{attr} must be 0/1/2, got {v}")
+        if not (-5 <= clarity <= 5):
+            raise ValueError(f"clarity out of range: {clarity}")
         return Recipe(
             name=name,
             slot=slot,
@@ -314,6 +341,10 @@ class RecipeSerializer:
             color=color,
             sharpness=sharpness,
             noise_reduction=nr,
+            grain_effect=grain_effect,
+            color_chrome_effect=color_chrome,
+            color_chrome_fx_blue=color_chrome_blue,
+            clarity=clarity,
         )
 
     @staticmethod
@@ -335,6 +366,10 @@ class RecipeSerializer:
         lines.append(f"color = {recipe.color}")
         lines.append(f"sharpness = {recipe.sharpness}")
         lines.append(f"noise_reduction = {recipe.noise_reduction}")
+        lines.append(f"grain_effect = {recipe.grain_effect}")
+        lines.append(f"color_chrome_effect = {recipe.color_chrome_effect}")
+        lines.append(f"color_chrome_fx_blue = {recipe.color_chrome_fx_blue}")
+        lines.append(f"clarity = {recipe.clarity}")
         return "\n".join(lines) + "\n"
 
     @staticmethod
@@ -386,6 +421,10 @@ class RecipeSerializer:
         col = get("color", "colour", "saturation", default=0, cast=int)
         sharp = get("sharpness", default=0, cast=int)
         nr = get("noise_reduction", "nr", "noise", default=0, cast=int)
+        grain = get("grain_effect", "grain", "grain_strength", default=0, cast=int)
+        chrome = get("color_chrome_effect", "color_chrome", "chrome", default=0, cast=int)
+        chrome_blue = get("color_chrome_fx_blue", "color_chrome_blue", "chrome_blue", default=0, cast=int)
+        clarity = get("clarity", "clarity_level", default=0, cast=int)
         return Recipe(
             name=name,
             slot=slot,
@@ -400,6 +439,10 @@ class RecipeSerializer:
             color=col,
             sharpness=sharp,
             noise_reduction=nr,
+            grain_effect=grain if isinstance(grain, int) else 0,
+            color_chrome_effect=chrome if isinstance(chrome, int) else 0,
+            color_chrome_fx_blue=chrome_blue if isinstance(chrome_blue, int) else 0,
+            clarity=clarity if isinstance(clarity, int) else 0,
         )
 
     @staticmethod

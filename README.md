@@ -14,6 +14,7 @@ Research repository, tooling, and memory mapping for reverse-engineering and mod
 - Brick risk analysis, prevention & debricking guide: [docs/BRICK_ANALYSIS_AND_RECOVERY.md](docs/BRICK_ANALYSIS_AND_RECOVERY.md)
 - Hardware telemetry, UART pinouts & flashrom recovery: [docs/HARDWARE_TELEMETRY_AND_RECOVERY.md](docs/HARDWARE_TELEMETRY_AND_RECOVERY.md)
 - Technical roadmap & next steps: [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md)
+- Film simulation reference + spektrafilm profile bridge: [docs/FILM_SIM_REFERENCE.md](docs/FILM_SIM_REFERENCE.md) (`data/film_sims.json`)
 ---
 
 ## 1. Firmware Architecture Overview
@@ -165,3 +166,5 @@ make -C payloads x10           # Build for X10 (ARMv5TE)
 - [x] Unified Modern Image Pipeline Runner: offline DSP simulation with white balance, 3x3 color matrix, color chrome, clarity, curves, and grain (`core/pipeline_runner.py`, `tools/fuji_render.py`).
 - [x] EXIF MakerNote Recipe Injector & Reader: embed custom recipe simulation metadata into JPEG MakerNotes for Lightroom / Capture One (`core/exif_recipe.py`, `fujitool tag`).
 - [x] FUJIFILM XApp BLE GATT protocol emulator & timeline sync (`core/xapp_protocol.py`, `docs/XAPP_PROTOCOL.md`).
+- [x] Consolidated film-simulation export and spektrafilm profile scaffolding (`tools/export_film_sims.py`, `data/film_sims.json`, `docs/FILM_SIM_REFERENCE.md`).
+- [x] One spektrafilm emulation profile per film simulation, generated from measured donor stocks by curve reshaping (`tools/make_sim_profiles.py`, `docs/FILM_SIM_REFERENCE.md#13-emulation-profiles-one-spektrafilm-json-per-simulation`).

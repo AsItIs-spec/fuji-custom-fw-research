@@ -19,9 +19,12 @@
 | 16 | 1 | Color | int8, -2..+2 |
 | 17 | 1 | Sharpness | int8, -2..+2 |
 | 18 | 1 | Noise Reduction | int8, -2..+2 |
-| 19 | 1 | Reserved | 0 |
+| 19 | 1 | Grain Effect | 0=Off, 1=Weak, 2=Strong |
 | 20 | 32 | Name | UTF-8, NUL-padded |
-| 52 | 72 | Reserved | zeros |
+| 52 | 1 | Color Chrome Effect | 0=Off, 1=Weak, 2=Strong |
+| 53 | 1 | Color Chrome FX Blue | 0=Off, 1=Weak, 2=Strong |
+| 54 | 1 | Clarity | int8, -5..+5 |
+| 55 | 69 | Reserved | zeros |
 | 124 | 4 | CRC32 | over bytes 0..123 |
 
 ## EEPROM / memory offsets
@@ -48,7 +51,18 @@ shadow = -1
 color = 2
 sharpness = 1
 noise_reduction = -2
+grain_effect = 1  # Off / Weak / Strong (0/1/2)
+color_chrome_effect = 2  # Off / Weak / Strong
+color_chrome_fx_blue = 1
+clarity = -2  # -5..+5
 ```
+
+`Recipe` also exposes `color_chrome_effect`, `color_chrome_fx_blue`, `grain_effect`
+and `clarity` as ordinary fields, so a recipe handed to
+`PipelineRunner(..., recipe=rec)` carries the look settings into the render
+pipeline; `core.fp1.FP1Converter` emits/parses the matching
+`<GrainEffect>`, `<ColorChromeEffect>`, `<ColorChromeFXBlue>` and `<Clarity>`
+tags.
 
 SD card layout: `/DCIM/RECIPES/` containing `C1.fujirecipe` ... `C7.fujirecipe` (and optional `.bin`).
 
@@ -80,9 +94,12 @@ cd /home/sergio/programming/fuji-custom-fw-research && cat > docs/RECIPE_STORAGE
 | 16 | 1 | Color | int8, -2..+2 |
 | 17 | 1 | Sharpness | int8, -2..+2 |
 | 18 | 1 | Noise Reduction | int8, -2..+2 |
-| 19 | 1 | Reserved | 0 |
+| 19 | 1 | Grain Effect | 0=Off, 1=Weak, 2=Strong |
 | 20 | 32 | Name | UTF-8, NUL-padded |
-| 52 | 72 | Reserved | zeros |
+| 52 | 1 | Color Chrome Effect | 0=Off, 1=Weak, 2=Strong |
+| 53 | 1 | Color Chrome FX Blue | 0=Off, 1=Weak, 2=Strong |
+| 54 | 1 | Clarity | int8, -5..+5 |
+| 55 | 69 | Reserved | zeros |
 | 124 | 4 | CRC32 | over bytes 0..123 |
 
 ## EEPROM / memory offsets
